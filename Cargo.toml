@@ -54,7 +54,7 @@ subtle = "2"
 hmac = "0.12"
 sha2 = "0.10"
 # Hub database. Queries are checked against PostgreSQL by the tests of `db`, not at compile time.
-sqlx = { version = "0.8", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+sqlx = { version = "0.9", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
 thiserror = "2"
 # Rule configs of the tweet watch.
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
