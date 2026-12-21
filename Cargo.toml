@@ -35,7 +35,7 @@ webhook = { path = "crates/webhook" }
 x = { path = "crates/providers/x" }
 
 # File attachments of notifications, already built for reqwest.
-base64 = "0.22"
+base64 = "0.23"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 # Linear time matching, used by the tweet watch rules.
 regex = "1"
@@ -51,10 +51,10 @@ ureq = { version = "3", default-features = false, features = ["rustls-no-provide
 sentry = { version = "0.49", default-features = false, features = ["backtrace", "contexts", "panic", "tracing", "ureq"] }
 subtle = "2"
 # Webhook signatures.
-hmac = "0.12"
-sha2 = "0.10"
+hmac = "0.13"
+sha2 = "0.11"
 # Hub database. Queries are checked against PostgreSQL by the tests of `db`, not at compile time.
-sqlx = { version = "0.8", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+sqlx = { version = "0.9", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
 thiserror = "2"
 # Rule configs of the tweet watch.
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
