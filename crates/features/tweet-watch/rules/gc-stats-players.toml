@@ -1,0 +1,128 @@
+# GC Stats: players of VALORANT Game Changers, read in waves (see `schedule`). Same app as `gc_stats`.
+id = "gc_stats_players"
+
+[llm]
+prompt = """
+The account is the personal X account of a VALORANT Game Changers player. The name given is the in game name of the
+player. Decide whether the tweet is about where the player plays: the player looking for a team, a team looking for
+players, or a move from one team to another.
+
+Topics:
+- "lft": the player says they are looking for a team (LFT), are a free agent, are open to offers or to tryouts, or
+  asks to be contacted for that.
+- "lfp": the player recruits for a team, a roster or a scrim team (LFP): a captain, manager or coach looking for
+  players or staff.
+- "roster_join": the player announces joining a team, or announces that someone else joined theirs.
+- "roster_leave": the player announces leaving, being released or benched by a team, or announces that someone left.
+
+Verdicts:
+- "relevant" for the four topics above when the tweet says it clearly.
+- "unsure" when it could be one of them but cannot be settled: a vague "big news soon", a farewell with no destination,
+  "open to opportunities" in a general sense, a talent search whose game or role is not stated (topic "tryouts"), or
+  anything else you doubt (topic "other").
+- "not_relevant" when the tweet is clearly about something else. Pick the topic: match_promo, match_result,
+  highlight, stream, content, community, sponsor, wrong_game (another game than VALORANT) or noise.
+
+Rules:
+- Only a looking for team, looking for player, join or leave message is relevant. A congratulation, a reaction or
+  a thank you to a team for a match is not.
+- "LFT", "LFP" and "LFG" in a VALORANT context are relevant. In another game they are wrong_game.
+- A player mentioned in a joke, a meme or a reaction is noise, even with a team name in it.
+- Retweets are not given to you. Quote tweets are judged on what the player writes.
+- Most tweets of a player are not about their team situation.
+"""
+
+[llm.topics]
+relevant = ["lft", "lfp", "roster_join", "roster_leave"]
+unsure = ["tryouts", "other"]
+not_relevant = ["match_promo", "match_result", "highlight", "stream", "content", "community", "sponsor", "noise", "wrong_game"]
+
+# Another game than VALORANT wins over everything, orgs announce rosters for many games.
+[other_games]
+any_keywords = [
+   "league of legends", "teamfight tactics", "wild rift", "legends of runeterra", "dota", "counter-strike",
+   "counter strike", "cs:go", "csgo", "cs2", "rainbow six", "call of duty", "warzone", "black ops", "modern warfare",
+   "apex legends", "overwatch", "marvel rivals", "fortnite", "rocket league", "halo", "pubg", "smite", "paladins",
+   "mobile legends", "honor of kings", "brawl stars", "clash royale", "clash of clans", "street fighter", "tekken",
+   "super smash", "smash bros", "mortal kombat", "pokemon", "pokémon", "hearthstone", "starcraft", "age of empires",
+   "minecraft", "roblox", "genshin", "fifa", "ea fc", "ea sports fc", "madden", "nba 2k", "gran turismo", "forza",
+   "splitgate", "rust", "fall guys", "world of warcraft", "diablo", "path of exile", "destiny 2", "battlefield",
+   "escape from tarkov", "dead by daylight", "crl26", "fncs", "rlcs", "fc pro", "master six", "siege",
+]
+# Exact case, otherwise the slang "lol" would match "LoL".
+case_sensitive_keywords = [
+   "LoL", "TFT", "CoD", "R6", "R6S", "OW2", "BO6", "BO7", "SF6", "SSBU", "MLBB", "HoK", "LCK", "LEC", "LCS", "LPL",
+   "CBLOL", "CRL", "RL", "FNCS",
+]
+
+# These always reach the LLM.
+[never_exclude]
+any_keywords = [
+   "lft", "lfp", "lfg", "looking for", "free agent", "open to offers", "open for offers",
+   "dms open", "dm open", "dms are open", "recruiting", "tryout", "tryouts", "try out", "trial",
+   "searching", "signing", "signed", "joins", "joined", "joining", "rejoin", "rejoins", "welcome",
+   "leaves", "leaving", "parting ways", "farewell", "goodbye", "new team", "new chapter", "next chapter",
+   "step down", "stepping down", "released", "benched", "bench", "substitute", "transfer", "announce",
+   "announcing", "announcement", "new member", "new player", "picked up", "locked in", "returns", "roster",
+   "cherche", "recherche", "équipe", "equipe", "quitte", "départ", "rejoint", "recrute", "busco", "equipo",
+   "procuro", "fichaje", "se une", "comunicado", "communiqué",
+]
+
+# First match wins. A tweet matching none reaches the LLM.
+
+[[exclude]]
+id = "highlight"
+any_keywords = [
+   "clutch", "clip", "ace", "highlight", "highlights", "insane", "play of the",
+]
+requires_media = "video"
+
+[[exclude]]
+id = "matchday"
+any_keywords = [
+   "matchday", "match day", "game day", "gameday", "live now", "we're live", "tune in", "map 1", "map 2", "map 3",
+   "game 1", "game 2", "game 3", "starts in", "up next", "ronda", "rondas", "rodada", "rodadas", "finale", "grand final",
+   "semifinal", "semifinals", "quarterfinal", "bo1", "bo3", "bo5", "decisive game", "jogo decisivo",
+]
+
+[[exclude]]
+id = "stream"
+any_keywords = [
+   "twitch.tv", "going live", "now live", "live on twitch", "watch live", "starting soon",
+]
+
+[[exclude]]
+id = "giveaway"
+any_keywords = [
+   "giveaway", "enter to win", "rt to win", "retweet to win", "chance to win", "concours", "sorteo",
+]
+
+[[exclude]]
+id = "sponsor"
+any_keywords = [
+   "use code", "promo code", "discount",
+]
+
+[[exclude]]
+id = "result"
+regex = '(?-u:\b)(?:final|won|win|wins|lost|loss|victory|defeat|beat|vs)(?-u:\b)[^\n]{0,40}(?-u:\b)[0-9]{1,2}\s*[-–:]\s*[0-9]{1,2}(?-u:\b)|(?-u:\b)[0-9]{1,2}\s*[-–:]\s*[0-9]{1,2}(?-u:\b)[^\n]{0,40}(?-u:\b)(?:final|won|win|wins|lost|loss|victory|defeat)(?-u:\b)'
+
+[[exclude]]
+id = "gg"
+regex = '^\s*gg(?-u:\b)'
+
+[[exclude]]
+id = "birthday"
+any_keywords = [
+   "happy birthday", "hbd", "feliz cumpleaños", "feliz aniversário", "joyeux anniversaire",
+]
+
+[[exclude]]
+id = "hype_stretch"
+# The same letter six times in a row.
+min_repeated_letters = 6
+max_words = 4
+
+[[exclude]]
+id = "short_reaction"
+max_words = 3

@@ -1,0 +1,95 @@
+[workspace]
+resolver = "3"
+members = [
+    "hub",
+    "ingest",
+    "crates/config",
+    "crates/db",
+    "crates/domain",
+    "crates/errors",
+    "crates/http",
+    "crates/telemetry",
+    "crates/webhook",
+    "crates/providers/*",
+    "crates/features/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE.md"
+publish = false
+
+[workspace.dependencies]
+config = { path = "crates/config" }
+discord = { path = "crates/providers/discord" }
+domain = { path = "crates/domain" }
+http = { path = "crates/http" }
+llm = { path = "crates/providers/llm" }
+notifications = { path = "crates/features/notifications" }
+telemetry = { path = "crates/telemetry" }
+db = { path = "crates/db" }
+tweet-watch = { path = "crates/features/tweet-watch" }
+translation = { path = "crates/providers/translation" }
+webhook = { path = "crates/webhook" }
+x = { path = "crates/providers/x" }
+
+# File attachments of notifications, already built for reqwest.
+base64 = "0.22"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+# Linear time matching, used by the tweet watch rules.
+regex = "1"
+# rustls with bundled roots: no OpenSSL and no CA files needed in the image.
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls-webpki-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# TLS of the error reports. The `rustls` features of sentry and ureq would compile a second crypto
+# library (aws-lc), so ureq gets its TLS here and `telemetry` installs `ring`.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+# Errors to Rustrak (Sentry protocol). `ureq` sends from its own thread, without a second reqwest.
+sentry = { version = "0.49", default-features = false, features = ["backtrace", "contexts", "panic", "tracing", "ureq"] }
+subtle = "2"
+# Webhook signatures.
+hmac = "0.12"
+sha2 = "0.10"
+# Hub database. Queries are checked against PostgreSQL by the tests of `db`, not at compile time.
+sqlx = { version = "0.8", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+thiserror = "2"
+# Rule configs of the tweet watch.
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+tokio = { version = "1", features = ["macros", "net", "rt", "signal", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json", "std"] }
+
+# WHATWG URL parsing, to accept the same URLs as the worker did (also used by reqwest).
+url = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# Logs go through `tracing`, as JSON.
+print_stdout = "deny"
+print_stderr = "deny"
+cloned_instead_of_copied = "warn"
+inefficient_to_string = "warn"
+large_futures = "warn"
+manual_let_else = "warn"
+redundant_clone = "warn"
+redundant_closure_for_method_calls = "warn"
+semicolon_if_nothing_returned = "warn"
+uninlined_format_args = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

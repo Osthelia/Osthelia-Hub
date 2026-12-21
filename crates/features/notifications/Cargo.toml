@@ -1,0 +1,27 @@
+[package]
+name = "notifications"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+base64.workspace = true
+config.workspace = true
+discord.workspace = true
+domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tower.workspace = true
+http.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }

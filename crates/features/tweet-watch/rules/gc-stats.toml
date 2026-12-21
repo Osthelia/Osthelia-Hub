@@ -1,0 +1,142 @@
+# GC Stats: roster changes of VALORANT Game Changers teams.
+id = "gc_stats"
+
+[llm]
+prompt = """
+The account is the official X account of a VALORANT Game Changers esports team. Decide whether the tweet is about a
+roster change.
+
+Roster change = a player or staff member (coach, analyst, manager) joining, leaving,
+being benched, moved to substitute, returning, or changing role.
+
+Verdicts:
+- "relevant" if the tweet announces or clearly confirms a roster change.
+- "not_relevant" when the tweet is clearly about something else. Pick the topic:
+  match_promo, match_result, highlight, sponsor, merch, giveaway, stream, content,
+  community, wrong_game (another game than VALORANT, or an org wide news about
+  another game) or noise (see below).
+- "unsure" ONLY when the tweet really could be a roster change: it announces
+  or teases a reveal ("announcement tomorrow", "our new recruit"), or names a person
+  in a context of arrival, departure, or role change that you cannot settle.
+
+Most tweets are not roster related.
+
+"noise" (not_relevant) covers tweets with no roster signal at all:
+- hype and reactions ("LET'S GOOO", "3 more rounds", "same...", "SAY IT"), emoji only,
+  link only, stretched words, memes, jokes, GIFs, mood posts.
+- praise, shout outs, birthday wishes, or a handle tagged in a joke or meme.
+- a matchday or tournament teaser with no person ("See you in Brooklyn", "Tomorrow").
+- an image or video with little text and nothing readable about a player or staff.
+
+Rules:
+- A person in a roster context (welcome, farewell, joins, leaves, new coach...) is
+  never "not_relevant", even in a short or joking tweet.
+- A person merely tagged, praised or mentioned in a match, reaction or meme is not a
+  roster signal.
+- A lineup or "our roster" listed for one event or match is match_promo, not a change.
+- An end of run message (eliminated, our campaign ends, thanks to the fans) is
+  match_result or community. Thanks addressed to named players after the run can be a
+  farewell: then it is "unsure" unless they are clearly coming back next season.
+- Traveling or arriving at an event is match_promo. An organization expanding into
+  another game, or a roster of another game, is wrong_game.
+- Ambiguous official statements ("Comunicado oficial" naming people or the team) are
+  "unsure". A talent search or open applications is topic "tryouts" with "unsure".
+"""
+
+[llm.topics]
+relevant = ["roster_join", "roster_leave", "roster_bench", "staff_change"]
+unsure = ["tryouts", "other"]
+not_relevant = [
+   "match_promo", "match_result", "highlight", "sponsor", "merch", "giveaway", "stream", "content", "community",
+   "noise", "wrong_game",
+]
+
+# Another game than VALORANT wins over everything, orgs announce rosters for many games.
+[other_games]
+any_keywords = [
+   "league of legends", "teamfight tactics", "wild rift", "legends of runeterra", "dota", "counter-strike",
+   "counter strike", "cs:go", "csgo", "cs2", "rainbow six", "call of duty", "warzone", "black ops", "modern warfare",
+   "apex legends", "overwatch", "marvel rivals", "fortnite", "rocket league", "halo", "pubg", "smite", "paladins",
+   "mobile legends", "honor of kings", "brawl stars", "clash royale", "clash of clans", "street fighter", "tekken",
+   "super smash", "smash bros", "mortal kombat", "pokemon", "pokémon", "hearthstone", "starcraft", "age of empires",
+   "minecraft", "roblox", "genshin", "fifa", "ea fc", "ea sports fc", "madden", "nba 2k", "gran turismo", "forza",
+   "splitgate", "rust", "fall guys", "world of warcraft", "diablo", "path of exile", "destiny 2", "battlefield",
+   "escape from tarkov", "dead by daylight", "crl26", "fncs", "rlcs", "fc pro", "master six", "siege",
+]
+# Exact case, otherwise the slang "lol" would match "LoL".
+case_sensitive_keywords = [
+   "LoL", "TFT", "CoD", "R6", "R6S", "OW2", "BO6", "BO7", "SF6", "SSBU", "MLBB", "HoK", "LCK", "LEC", "LCS", "LPL",
+   "CBLOL", "CRL", "RL", "FNCS",
+]
+
+# These always reach the LLM.
+[never_exclude]
+any_keywords = [
+   "welcome", "roster", "joins", "joining", "rejoin", "rejoins", "new chapter", "farewell", "parting ways",
+   "thank you for", "thanks for everything", "free agent", "bench", "benched", "signing", "signed", "announce",
+   "announcing", "new member", "new player", "new coach", "leaves", "leaving", "departure", "departs", "goodbye",
+   "step down", "stepping down", "released", "transfer", "substitute", "sub", "coach", "analyst", "manager", "lineup",
+   "line-up", "introducing", "meet", "picked up", "locked in", "returns", "bienvenue", "bienvenido", "bienvenida",
+   "quitte", "départ", "recrue", "nouveau joueur", "se une", "fichaje", "anuncia", "adiós", "tryout", "tryouts",
+   "comunicado", "communiqué", "statement", "announcement", "nouveau", "nouvelle", "nouvelles", "nuevo", "nueva",
+   "nuevos", "novo", "nova", "new",
+]
+
+# First match wins. A tweet matching none reaches the LLM.
+
+[[exclude]]
+id = "highlight"
+any_keywords = [
+   "clutch", "clip", "ace", "highlight", "highlights", "insane", "play of the",
+]
+requires_media = "video"
+
+[[exclude]]
+id = "matchday"
+any_keywords = [
+   "matchday", "match day", "game day", "gameday", "live now", "we're live", "tune in", "map 1", "map 2", "map 3",
+   "game 1", "game 2", "game 3", "starts in", "up next", "ronda", "rondas", "rodada", "rodadas", "finale", "grand final",
+   "semifinal", "semifinals", "quarterfinal", "bo1", "bo3", "bo5", "decisive game", "jogo decisivo",
+]
+
+[[exclude]]
+id = "stream"
+any_keywords = [
+   "twitch.tv", "going live", "now live", "live on twitch", "watch live", "starting soon",
+]
+
+[[exclude]]
+id = "giveaway"
+any_keywords = [
+   "giveaway", "enter to win", "rt to win", "retweet to win", "chance to win", "concours", "sorteo",
+]
+
+[[exclude]]
+id = "sponsor"
+any_keywords = [
+   "use code", "promo code", "discount",
+]
+
+[[exclude]]
+id = "result"
+regex = '(?-u:\b)(?:final|won|win|wins|lost|loss|victory|defeat|beat|vs)(?-u:\b)[^\n]{0,40}(?-u:\b)[0-9]{1,2}\s*[-–:]\s*[0-9]{1,2}(?-u:\b)|(?-u:\b)[0-9]{1,2}\s*[-–:]\s*[0-9]{1,2}(?-u:\b)[^\n]{0,40}(?-u:\b)(?:final|won|win|wins|lost|loss|victory|defeat)(?-u:\b)'
+
+[[exclude]]
+id = "gg"
+regex = '^\s*gg(?-u:\b)'
+
+[[exclude]]
+id = "birthday"
+any_keywords = [
+   "happy birthday", "hbd", "feliz cumpleaños", "feliz aniversário", "joyeux anniversaire",
+]
+
+[[exclude]]
+id = "hype_stretch"
+# The same letter six times in a row.
+min_repeated_letters = 6
+max_words = 4
+
+[[exclude]]
+id = "short_reaction"
+max_words = 3

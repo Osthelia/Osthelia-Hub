@@ -1,0 +1,10 @@
+target
+docs
+.git
+.github
+.idea
+.claude
+.env
+alerts.toml
+# The image already provides the pinned toolchain.
+rust-toolchain.toml

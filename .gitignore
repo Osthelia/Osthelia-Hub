@@ -1,0 +1,8 @@
+/target
+.env
+# Real alert thresholds, see alerts.example.toml.
+alerts.toml
+
+.idea
+.vscode
+.claude

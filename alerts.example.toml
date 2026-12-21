@@ -1,0 +1,21 @@
+# Unusual activity alerts of the notifications, sent to Rustrak as critical errors.
+#
+# Copy to `alerts.toml` (not committed), set real values and point `ALERTS_FILE` at it. The values
+# below are only an example. Counters are kept by each replica, so divide by the replica count if
+# calls are spread between them.
+
+# Sliding window of the counters, in seconds.
+window_seconds = 600
+# Requests with a wrong or missing key.
+max_unauthorized = 20
+
+# For every service. An absent line is not checked.
+[default]
+max_messages = 100
+max_recipients = 50
+max_recipients_same_content = 30
+max_messages_per_recipient = 10
+
+# Values replacing the default ones for a service named in SERVICE_KEYS.
+[services.gc-stats]
+max_messages = 300

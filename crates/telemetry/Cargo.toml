@@ -1,0 +1,21 @@
+[package]
+name = "telemetry"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rustls.workspace = true
+sentry.workspace = true
+thiserror.workspace = true
+# Only for its features, see the workspace manifest.
+ureq.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+sentry = { workspace = true, features = ["test"] }
