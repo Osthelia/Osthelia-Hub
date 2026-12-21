@@ -38,7 +38,7 @@ jobs:
       - uses: docker://rhysd/actionlint:1.7.7
         with:
           args: -color
-      - uses: hadolint/hadolint-action@v3.1.0
+      - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: Dockerfile
 
