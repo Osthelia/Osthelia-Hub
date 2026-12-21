@@ -35,7 +35,7 @@ webhook = { path = "crates/webhook" }
 x = { path = "crates/providers/x" }
 
 # File attachments of notifications, already built for reqwest.
-base64 = "0.22"
+base64 = "0.23"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 # Linear time matching, used by the tweet watch rules.
 regex = "1"
