@@ -9,7 +9,7 @@
 use std::time::Duration;
 
 use reqwest::{
-    Client, Response, StatusCode,
+    Client, Response, StatusCode, Url,
     header::{AUTHORIZATION, HeaderMap, HeaderValue},
     redirect,
 };
@@ -31,6 +31,8 @@ const MAX_TRANSLATION_CHARS: usize = 2000;
 pub enum TranslationSetupError {
     #[error("the API key contains characters not allowed in a header")]
     InvalidKey,
+    #[error("the API URL must use https, or http on this machine only")]
+    InsecureUrl,
     #[error("failed to build the HTTP client")]
     Client(#[source] reqwest::Error),
 }
@@ -64,11 +66,15 @@ impl DeepL {
     }
 
     /// Targets another API root with another backoff step, for tests against a local server.
+    /// Plain http is refused for any other host, it would expose the key and the text.
     pub fn with_base_url(
         api_key: &str,
         base_url: &str,
         retry_delay: Duration,
     ) -> Result<Self, TranslationSetupError> {
+        if !is_protected(base_url) {
+            return Err(TranslationSetupError::InsecureUrl);
+        }
         let mut authorization = HeaderValue::from_str(&format!("DeepL-Auth-Key {api_key}"))
             .map_err(|_| TranslationSetupError::InvalidKey)?;
         authorization.set_sensitive(true);
@@ -141,6 +147,15 @@ impl Translator for DeepL {
     }
 }
 
+/// Encrypted, or never leaving this machine.
+fn is_protected(base_url: &str) -> bool {
+    Url::parse(base_url).is_ok_and(|url| {
+        url.scheme() == "https"
+            || (url.scheme() == "http"
+                && matches!(url.host_str(), Some("127.0.0.1" | "[::1]" | "localhost")))
+    })
+}
+
 fn check(response: &Response) -> Result<(), TranslationError> {
     let status = response.status();
     let code = status.as_u16();
@@ -180,6 +195,24 @@ mod tests {
         let url = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
         DeepL::with_base_url("key:fx", &url, Duration::from_millis(1)).unwrap()
+    }
+
+    #[test]
+    fn refuses_plain_http_to_another_host() {
+        for url in [
+            "http://api.deepl.com",
+            "http://127.0.0.1@api.deepl.com",
+            "api.deepl.com",
+        ] {
+            assert!(
+                matches!(
+                    DeepL::with_base_url("key", url, Duration::ZERO),
+                    Err(TranslationSetupError::InsecureUrl)
+                ),
+                "{url}"
+            );
+        }
+        assert!(DeepL::with_base_url("key", PRO_URL, Duration::ZERO).is_ok());
     }
 
     #[tokio::test]
